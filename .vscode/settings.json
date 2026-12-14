@@ -1,0 +1,10 @@
+{
+  "dart.flutterSdkPath": "D:\\dev\\flutter",
+  "dart.lineLength": 80,
+  "editor.formatOnSave": true,
+  "editor.rulers": [
+    80
+  ],
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true
+}

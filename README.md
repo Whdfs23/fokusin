@@ -3,6 +3,8 @@
 Pomodoro + to-do + statistik fokus. Satu layar, tema gelap, jalan di Android,
 web, dan desktop dari satu kode.
 
+![Tampilan Fokusin](docs/screenshot.png)
+
 ## Jalankan
 
 ```powershell
@@ -95,5 +97,11 @@ walau app ditutup sebentar.
 
 ## Catatan
 
-- Butuh Flutter 3.19+ (Dart 3.4+). Lihat `SETUP.md` di folder induk.
-- `flutter analyze` sebaiknya bersih sebelum commit.
+- Dibangun dan diuji dengan **Flutter 3.50.3 / Dart 3.14.3**.
+- Material diimpor dari `package:material_ui/material_ui.dart`. Sejak Flutter
+  3.47, `package:flutter/material.dart` sudah *deprecated* dan analyzer akan
+  memberi peringatan. Kalau kamu memakai Flutter versi lama, ganti balik import
+  tersebut ke `package:flutter/material.dart`.
+- Status: `flutter analyze` → **No issues found**, `flutter test` → lulus,
+  `flutter build web` → sukses.
+- Alur build lengkap ada di `SETUP.md` (folder induk, `D:\dev`).

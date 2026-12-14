@@ -1,6 +1,4 @@
-import 'dart:ui' show FontFeature;
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/task.dart';
 import '../state/app_state.dart';

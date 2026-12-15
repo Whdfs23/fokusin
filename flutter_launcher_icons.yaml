@@ -1,0 +1,23 @@
+# Konfigurasi generator ikon aplikasi.
+# Jalankan ulang setelah mengganti file di assets/icon/:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: false
+  image_path: "assets/icon/app_icon.png"
+  min_sdk_android: 21
+
+  # Adaptive icon (Android 8+): latar & foreground dipisah supaya bisa
+  # dipotong aneka bentuk oleh launcher (lingkaran, kotak membulat, dll).
+  adaptive_icon_background: "assets/icon/app_icon_background.png"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  # 0 = jangan tambah padding lagi; foreground sudah dikompensasi di gambar.
+  adaptive_icon_foreground_inset: 0
+  # Ikon bertema (Material You / Android 13+): versi satu warna.
+  adaptive_icon_monochrome: "assets/icon/app_icon_monochrome.png"
+
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#0E1016"
+    theme_color: "#6C8CFF"

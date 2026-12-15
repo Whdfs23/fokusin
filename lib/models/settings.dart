@@ -7,6 +7,7 @@ class Settings {
     this.autoStart = false,
     this.sound = true,
     this.vibrate = true,
+    this.systemNotify = true,
   });
 
   int work;
@@ -16,6 +17,7 @@ class Settings {
   bool autoStart;
   bool sound;
   bool vibrate;
+  bool systemNotify;
 
   Settings copyWith({
     int? work,
@@ -25,6 +27,7 @@ class Settings {
     bool? autoStart,
     bool? sound,
     bool? vibrate,
+    bool? systemNotify,
   }) {
     return Settings(
       work: work ?? this.work,
@@ -34,6 +37,7 @@ class Settings {
       autoStart: autoStart ?? this.autoStart,
       sound: sound ?? this.sound,
       vibrate: vibrate ?? this.vibrate,
+      systemNotify: systemNotify ?? this.systemNotify,
     );
   }
 
@@ -45,6 +49,7 @@ class Settings {
         'autoStart': autoStart,
         'sound': sound,
         'vibrate': vibrate,
+        'systemNotify': systemNotify,
       };
 
   factory Settings.fromJson(Map<String, dynamic> j) => Settings(
@@ -55,6 +60,7 @@ class Settings {
         autoStart: j['autoStart'] == true,
         sound: j['sound'] != false,
         vibrate: j['vibrate'] != false,
+        systemNotify: j['systemNotify'] != false,
       );
 }
 

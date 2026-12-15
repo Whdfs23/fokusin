@@ -6,10 +6,18 @@ plugins {
 
 android {
     namespace = "com.example.fokusin"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 butuh compileSdk >= 37.
+    // (flutter.compileSdkVersion saat ini 36, jadi ditulis eksplisit.)
+    compileSdk = 37
+
+    // NDK dipakai Gradle/AGP sejak versi terbaru, walau project kita tidak punya
+    // kode native. Nilainya HARUS sama dengan NDK yang terpasang di
+    // D:\ANDROID APP\Android\Sdk\ndk\  (lihat SETUP.md bagian troubleshooting).
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Wajib untuk flutter_local_notifications (notifikasi terjadwal).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -46,4 +54,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

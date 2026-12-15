@@ -78,15 +78,39 @@ class _TasksCardState extends State<TasksCard> {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: _input()),
-              const SizedBox(width: 8),
-              _priorityButton(),
-              const SizedBox(width: 8),
-              _addButton(),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // Layar sempit (HP 360dp seperti Poco X3 Pro): input diberi satu
+              // baris sendiri supaya hint "Tambah tugas..." tidak terpotong.
+              // Tombol prioritas & tambah turun ke baris kedua.
+              if (constraints.maxWidth < 320) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _input(),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        _priorityButton(),
+                        const Spacer(),
+                        _addButton(),
+                      ],
+                    ),
+                  ],
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _input()),
+                  const SizedBox(width: 8),
+                  _priorityButton(),
+                  const SizedBox(width: 8),
+                  _addButton(),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 12),
           Row(

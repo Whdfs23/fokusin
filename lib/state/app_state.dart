@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/daily_stats.dart';
 import '../models/settings.dart';
 import '../models/task.dart';
+import '../services/notification_service.dart';
 import '../utils/format.dart';
 
 /// Pesan singkat untuk ditampilkan sebagai SnackBar saat sesi selesai.
@@ -28,7 +29,7 @@ class AppAlert {
 /// Pola: ubah state -> _save() -> notifyListeners().
 /// Widget memakai [ListenableBuilder] untuk ikut berubah.
 class AppState extends ChangeNotifier {
-  AppState(this._prefs) {
+  AppState(this._prefs, this._notifications) {
     _load();
     _rollDayIfNeeded();
   }
@@ -36,6 +37,7 @@ class AppState extends ChangeNotifier {
   static const String _storageKey = 'fokusin.v1';
 
   final SharedPreferences _prefs;
+  final NotificationService _notifications;
 
   /// Dipakai UI untuk menampilkan notifikasi (SnackBar).
   final ValueNotifier<AppAlert?> alert = ValueNotifier<AppAlert?>(null);
@@ -161,6 +163,7 @@ class AppState extends ChangeNotifier {
     endAt = DateTime.now().add(remaining);
     _lastShownSecond = -1;
     _startTicker();
+    unawaited(_scheduleForCurrent(endAt!));
 
     _save();
     notifyListeners();
@@ -177,6 +180,7 @@ class AppState extends ChangeNotifier {
     running = false;
     endAt = null;
     _stopTicker();
+    unawaited(_notifications.cancel());
 
     _save();
     notifyListeners();
@@ -189,6 +193,7 @@ class AppState extends ChangeNotifier {
     running = false;
     endAt = null;
     remaining = durationFor(mode);
+    unawaited(_notifications.cancel());
     _save();
     notifyListeners();
   }
@@ -199,8 +204,28 @@ class AppState extends ChangeNotifier {
     running = false;
     endAt = null;
     remaining = durationFor(next);
+    unawaited(_notifications.cancel());
     _save();
     notifyListeners();
+  }
+
+  /// Titipkan jadwal notifikasi ke sistem operasi untuk sesi yang baru dimulai.
+  Future<void> _scheduleForCurrent(DateTime end) async {
+    if (!settings.systemNotify) return;
+
+    final every = settings.longEvery < 1 ? 1 : settings.longEvery;
+    final isWork = mode == TimerMode.work;
+    final longDue = (cycle + 1) % every == 0;
+
+    await _notifications.schedule(
+      when: end,
+      title: isWork ? 'Sesi fokus selesai 🍅' : 'Jeda selesai ⏰',
+      body: isWork
+          ? (longDue
+              ? 'Kerja bagus! Waktunya jeda panjang.'
+              : 'Istirahat sebentar, lalu lanjut lagi.')
+          : 'Siap fokus lagi?',
+    );
   }
 
   void _startTicker() {
@@ -281,6 +306,10 @@ class AppState extends ChangeNotifier {
         isBreak: finished == TimerMode.work,
       );
       if (settings.autoStart) startTimer();
+    } else {
+      // Sesi sudah lewat waktu ketika aplikasi tertutup:
+      // notifikasi sudah tampil dari sistem, jadi bersihkan sisa jadwalnya.
+      unawaited(_notifications.cancel());
     }
 
     notifyListeners();
@@ -316,7 +345,15 @@ class AppState extends ChangeNotifier {
   // ------------------------------------------------------------
 
   void updateSettings(Settings next) {
+    final previousSystemNotify = settings.systemNotify;
     settings = next;
+
+    if (!settings.systemNotify) {
+      unawaited(_notifications.cancel());
+    } else if (!previousSystemNotify && running && endAt != null) {
+      // Baru diaktifkan di tengah sesi berjalan -> jadwalkan sekarang.
+      unawaited(_scheduleForCurrent(endAt!));
+    }
 
     // Kalau timer sedang berhenti, sesuaikan durasi yang jadi kebesaran.
     if (!running) {
@@ -332,6 +369,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> resetAll() async {
     await _prefs.remove(_storageKey);
+    unawaited(_notifications.cancel());
 
     _stopTicker();
     tasks = <Task>[];

@@ -115,6 +115,11 @@ class SettingsSheet extends StatelessWidget {
                     s.vibrate,
                     (v) => state.updateSettings(s.copyWith(vibrate: v)),
                   ),
+                  _switchTile(
+                    'Notifikasi sistem (walau app ditutup)',
+                    s.systemNotify,
+                    (v) => state.updateSettings(s.copyWith(systemNotify: v)),
+                  ),
                   const SizedBox(height: 18),
                   TextButton.icon(
                     onPressed: () => _confirmReset(context),
